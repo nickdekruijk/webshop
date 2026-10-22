@@ -11,9 +11,9 @@
     "require": {
         "bobey/geoip2-geolite2-composer": "^1.6",
         "geoip2/geoip2": "^2.10",
-        "laravel/framework": "^12.61.1",
+        "laravel/framework": "^12.61.1|^13.0",
         "mledoze/countries": "dev-master#56b7186",
-        "mollie/laravel-mollie": "^3.0",
+        "mollie/laravel-mollie": "^3.0|^4.0",
         "php": "^8.2"
     },
 
