@@ -41,6 +41,37 @@ class CheckoutController extends Controller
         }
     }
 
+    /**
+     * Check if the order of this session is paid already, also when the payment
+     * provider did not report it yet. Then mark it as paid, empty the cart and
+     * forget the order, so a paid order is never reused for a new payment.
+     *
+     * @return boolean
+     */
+    private function settlePreviousOrder()
+    {
+        $session_order_id = config('webshop.table_prefix') . 'order_id';
+        $order = session($session_order_id) ? $this->getOrderModel()::find(session($session_order_id)) : null;
+        if (!$order) {
+            return false;
+        }
+
+        if (!$order->paid) {
+            if (!$order->payment_id || !PaymentController::payment($order->payment_id)->paid) {
+                return false;
+            }
+            Webshop::log('info', 'Paid before new checkout: ' . $order->payment_id);
+            $this->markOrderAsPaid($order);
+        }
+
+        Session::put($session_order_id, null);
+        if (!config('app.debug')) {
+            CartController::empty();
+        }
+
+        return true;
+    }
+
     public function verifyPayment(Request $request)
     {
         $order = $this->getOrderModel()::findOrFail(session(config('webshop.table_prefix') . 'order_id'));
@@ -151,6 +182,11 @@ class CheckoutController extends Controller
 
             // Run the validation
             $request->validate($validate, trans('webshop::cart.checkout_validate_messages'));
+
+            // The previous checkout may be paid without the customer returning to the site
+            if ($this->settlePreviousOrder()) {
+                return redirect(config('webshop.checkout_redirect_paid'));
+            }
 
             // Get Order from DB/Session or create new
             if (session(config('webshop.table_prefix') . 'order_id')) {

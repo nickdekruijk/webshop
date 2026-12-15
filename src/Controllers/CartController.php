@@ -20,6 +20,8 @@ class CartController extends Controller
      */
     public static function currentCart($create = false)
     {
+        self::forgetPaidOrder();
+
         // Session variable to store cart id in
         $session_cart_id = config('webshop.table_prefix') . 'cart_id';
 
@@ -280,6 +282,34 @@ class CartController extends Controller
         return $response;
     }
 
+
+    /**
+     * Forget the order of this session once it is paid, and empty the cart.
+     *
+     * The payment webhook marks an order as paid without access to the session
+     * of the customer. A customer who paid without returning to the site would
+     * otherwise still see the paid products and checkout the paid order again.
+     *
+     * @return void
+     */
+    public static function forgetPaidOrder()
+    {
+        $session_order_id = config('webshop.table_prefix') . 'order_id';
+        if (!session($session_order_id)) {
+            return;
+        }
+
+        $model = config('webshop.order_model');
+        if (!$model::where('id', session($session_order_id))->where('paid', true)->exists()) {
+            return;
+        }
+
+        Webshop::log('info', 'Forget paid order: ' . session($session_order_id));
+        session([$session_order_id => null]);
+        if (!config('app.debug')) {
+            self::empty();
+        }
+    }
 
     /**
      * Empty the current users shopping cart
