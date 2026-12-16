@@ -14,7 +14,7 @@ class AddUserIdToOrdersTable extends Migration
     public function up()
     {
         Schema::table(config('webshop.table_prefix') . 'orders', function (Blueprint $table) {
-            $table->bigInteger('user_id')->nullable()->after('paid');
+            $table->bigInteger('user_id')->unsigned()->nullable()->after('paid');
 
             // Get users model table name and set foreign index
             $user = config('webshop.user_model');
