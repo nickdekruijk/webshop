@@ -120,6 +120,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | cart_add_methods
+    |--------------------------------------------------------------------------
+    |
+    | The HTTP methods that may add a product to the cart. With GET a plain
+    | link adds to the cart, but so does every crawler that follows it, and
+    | each of those stores a new cart. Allow only POST to stop that: then add
+    | to the cart with a form and @csrf.
+    |
+    */
+
+    'cart_add_methods' => ['GET', 'POST'],
+
+    /*
+    |--------------------------------------------------------------------------
     | payment_provider
     |--------------------------------------------------------------------------
     |
